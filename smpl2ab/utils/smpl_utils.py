@@ -18,11 +18,24 @@ def load_smpl_seq(smpl_seq_path):
     elif smpl_seq_path.endswith('.npz'):
         data_dict = np.load(smpl_seq_path)
         data_dict = {key: data_dict[key] for key in data_dict.keys()} # convert to python dict
-        
+        # print(data_dict.keys())
+        # print(data_dict['poses_body'].shape)
+        # print(data_dict['poses_root'].shape)
+        # print(data_dict['betas'])
+        data_dict['betas'] = data_dict['betas'].squeeze(0)
+        # print(data_dict['betas'])
+        data_dict['poses'] = np.concatenate(
+            [data_dict['poses_root'], data_dict['poses_body']],
+            axis=1
+        )
+        # data_dict['poses'] = data_dict['poses_body']
+        print(data_dict['poses'].shape)
         # In some npz, the gender type happens to be: array('male', dtype='<U4'). So we convert it to string
-        if not isinstance(data_dict['gender'], str):
-            data_dict['gender'] = str(data_dict['gender'])
-            
+        # if not isinstance(data_dict['gender'], str):
+        #     print(data_dict['gender'])
+        #     data_dict['gender'] = str(data_dict['gender'])
+        data_dict['gender'] = 'male'
+
         if data_dict['poses'].shape[1] == 156:
             # We remove the hand and face poses to keep only the body poses
             poses = np.zeros((data_dict['poses'].shape[0], 72))
@@ -38,8 +51,9 @@ def load_smpl_seq(smpl_seq_path):
     out_dict['betas'] = data_dict['betas']
     out_dict['gender'] = data_dict['gender']
     
-    fps_key = [k for k in data_dict.keys() if k.endswith('rate')][0] # works if the key is 'mocap_rate' or 'mocap_framerate'
-    out_dict.update({'fps':data_dict.get(fps_key)})
+    # fps_key = [k for k in data_dict.keys() if k.endswith('rate')][0] # works if the key is 'mocap_rate' or 'mocap_framerate'
+    fps = 60.0
+    out_dict.update({'fps': fps})
         
     return out_dict
 

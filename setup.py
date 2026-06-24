@@ -1,12 +1,16 @@
 from setuptools import setup, find_packages
 
 requirements =[
-    "numpy",
+    "chumpy",
+    "numpy~=1.23.0",
     "torch",
     "smplx",
-    "nimblephysics==0.10.32",
+    "nimblephysics==0.10.34",
     "tqdm",
     "rtree",
+    "pyyaml",
+    "trimesh",
+    "aitviewer @ git+https://github.com/MarilynKeller/aitviewer-skel.git",
 ]
 
 setup(
