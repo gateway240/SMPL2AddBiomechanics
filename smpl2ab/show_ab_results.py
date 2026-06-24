@@ -5,6 +5,7 @@ import os
 import numpy as np
 import yaml
 
+from aitviewer.configuration import CONFIG as C
 from aitviewer.renderables.osim import OSIMSequence
 from aitviewer.renderables.smpl import SMPLSequence
 from aitviewer.renderables.markers import Markers
@@ -15,13 +16,14 @@ import config as cg
 from smpl2ab.markers.smpl_markers import SmplMarker
 from smpl2ab.utils.smpl_utils import load_smpl_seq
 
+C.update_conf({"smplx_models": "/home/alexbeat/smpl/smpl/SMPL_MALE.pkl"})
 if __name__ == "__main__":
 
     parser = argparse.ArgumentParser()
     
     parser.add_argument('--osim_path', type=str, help='Path to OpenSim model (.osim)')
     parser.add_argument('--mot_path', type=str,  help='Path to OpenSim motion (.mot)')
-    parser.add_argument('--smpl_motion_path', type=str,  help='Path to SMPL motion')
+    parser.add_argument('--smpl_motion_path', type=str, default=None,  help='Path to SMPL motion')
     parser.add_argument('--smpl_markers_path', type=str, default=cg.bsm_markers_on_smpl_path, help='Path to SMPL markers')
     parser.add_argument('--body_model', help='Body model to use (smpl or smplx)', default='smpl', choices=['smpl', 'smplx'])
     parser.add_argument('--gender', type=str, default=None, choices=['female', 'male', 'neutral'])
@@ -35,9 +37,8 @@ if __name__ == "__main__":
         body_model = 'smplh'
     else :
         body_model = args.body_model
-        
+    smpl_data = load_smpl_seq(args.smpl_motion_path) 
     if args.gender is None:
-        smpl_data = load_smpl_seq(args.smpl_motion_path)
         gender = smpl_data['gender']
     else:
         gender = args.gender
@@ -50,14 +51,20 @@ if __name__ == "__main__":
     fps = 30 
 
     # Load SMPL motion
-    seq_smpl = SMPLSequence.from_amass(
+    poses = smpl_data["poses"]
+    trans = smpl_data["trans"]
+    seq_smpl = SMPLSequence(
         smpl_layer = smpl_layer,
-        npz_data_path=os.path.join(args.smpl_motion_path), # AMASS/CMU/01/01_01_poses.npz
-        fps_out=fps,
+        poses_body = poses[:,3:],
+        poses_root = poses[:,:3],
+        trans=trans,
+        # npz_data_path=os.path.join(args.smpl_motion_path), # AMASS/CMU/01/01_01_poses.npz
+        # fps_out=fps,
         name=f"{args.body_model.upper()} motion",
         show_joint_angles=False,
         z_up=args.z_up
     )
+    seq_smpl.mesh_seq.color = (0.5, 0.5, 1,0.5)
     to_display.append(seq_smpl)
    
     # Load result OpenSim motion
@@ -68,7 +75,8 @@ if __name__ == "__main__":
                                        color_skeleton_per_part=False, 
                                        show_joint_angles=False, 
                                        is_rigged=False,
-                                       ignore_geometry=True,
+                                       ignore_fps=True,
+                                    #    ignore_geometry=True,
                                        z_up=args.z_up)
     
     to_display.append(osim_seq)
