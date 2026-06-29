@@ -16,7 +16,7 @@ import config as cg
 from smpl2ab.markers.smpl_markers import SmplMarker
 from smpl2ab.utils.smpl_utils import load_smpl_seq
 
-C.update_conf({"smplx_models": "/home/alexbeat/smpl/smpl/SMPL_MALE.pkl"})
+C.update_conf({"smplx_models": "models/smpl/SMPL_MALE.pkl"})
 if __name__ == "__main__":
 
     parser = argparse.ArgumentParser()

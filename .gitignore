@@ -1,4 +1,4 @@
-output/
+output*/
 models/
 *__pycache__/
 imgui.ini
