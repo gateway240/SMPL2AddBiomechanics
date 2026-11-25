@@ -1,5 +1,7 @@
 # Copyright (C) 2024  Max Planck Institute for Intelligent Systems Tuebingen, Marilyn Keller 
 
+from typing import Any
+from numpy._typing import _64Bit
 import os
 import pickle
 import numpy as np
@@ -7,6 +9,58 @@ import torch
 import smplx
 import config as cg
 
+# def load_smpl_seq(smpl_seq_path):
+
+#     if not os.path.exists(smpl_seq_path):
+#         raise Exception('Path does not exist: {}'.format(smpl_seq_path))
+    
+#     if smpl_seq_path.endswith('.pkl'):
+#         data_dict = pickle.load(open(smpl_seq_path, 'rb'))
+    
+#     elif smpl_seq_path.endswith('.npz'):
+#         data_dict = np.load(smpl_seq_path)
+#         data_dict = {key: data_dict[key] for key in data_dict.keys()} # convert to python dict
+#         # print(data_dict.keys())
+#         print(data_dict)
+#         for key,value in data_dict.items():
+#             print(key, value.shape)
+#         # print(data_dict['poses_body'].shape)
+#         # print(data_dict['poses_root'].shape)
+#         # print(data_dict['betas'])
+#         # data_dict['betas'] = data_dict['betas'].squeeze(0)
+#         # print(data_dict['betas'])
+#         # data_dict['poses'] = np.concatenate(
+#         #     [data_dict['poses_root'], data_dict['poses_body']],
+#         #     axis=1
+#         # )
+#         # data_dict['poses'] = data_dict['poses_body']
+#         print(data_dict['poses'].shape)
+#         # In some npz, the gender type happens to be: array('male', dtype='<U4'). So we convert it to string
+#         # if not isinstance(data_dict['gender'], str):
+#         #     print(data_dict['gender'])
+#         #     data_dict['gender'] = str(data_dict['gender'])
+#         data_dict['gender'] = 'male'
+
+#         if data_dict['poses'].shape[1] == 156:
+#             # We remove the hand and face poses to keep only the body poses
+#             poses = np.zeros((data_dict['poses'].shape[0], 72))
+#             poses[:, :72-2*3] = data_dict['poses'][:, :72-2*3] # We leave params for SMPL joints 22 and 23 to zero 
+#             data_dict['poses'] = poses
+        
+#     for key in ['trans', 'poses', 'betas', 'gender']:
+#         assert key in data_dict.keys(), f'Could not find {key} in {smpl_seq_path}. Available keys: {data_dict.keys()})'
+        
+#     out_dict = {}
+#     out_dict['trans'] = data_dict['trans']
+#     out_dict['poses'] = data_dict['poses']
+#     out_dict['betas'] = data_dict['betas']
+#     out_dict['gender'] = data_dict['gender']
+    
+#     # fps_key = [k for k in data_dict.keys() if k.endswith('rate')][0] # works if the key is 'mocap_rate' or 'mocap_framerate'
+#     fps = 60.0
+#     out_dict.update({'fps': fps})
+        
+#     return out_dict
 def load_smpl_seq(smpl_seq_path):
 
     if not os.path.exists(smpl_seq_path):
@@ -18,27 +72,16 @@ def load_smpl_seq(smpl_seq_path):
     elif smpl_seq_path.endswith('.npz'):
         data_dict = np.load(smpl_seq_path)
         data_dict = {key: data_dict[key] for key in data_dict.keys()} # convert to python dict
-        # print(data_dict.keys())
-        # print(data_dict['poses_body'].shape)
-        # print(data_dict['poses_root'].shape)
-        # print(data_dict['betas'])
-        data_dict['betas'] = data_dict['betas'].squeeze(0)
-        # print(data_dict['betas'])
-        data_dict['poses'] = np.concatenate(
-            [data_dict['poses_root'], data_dict['poses_body']],
-            axis=1
-        )
-        # data_dict['poses'] = data_dict['poses_body']
-        print(data_dict['poses'].shape)
+        print(data_dict)
+        for key,value in data_dict.items():
+            print(key, value.shape)
         # In some npz, the gender type happens to be: array('male', dtype='<U4'). So we convert it to string
-        # if not isinstance(data_dict['gender'], str):
-        #     print(data_dict['gender'])
-        #     data_dict['gender'] = str(data_dict['gender'])
-        data_dict['gender'] = 'male'
-
+        if not isinstance(data_dict['gender'], str):
+            data_dict['gender'] = str(data_dict['gender'])
+            
         if data_dict['poses'].shape[1] == 156:
             # We remove the hand and face poses to keep only the body poses
-            poses = np.zeros((data_dict['poses'].shape[0], 72))
+            poses: np.ndarray[Any, np.dtype[np.floating[_64Bit]]] = np.zeros((data_dict['poses'].shape[0], 72))
             poses[:, :72-2*3] = data_dict['poses'][:, :72-2*3] # We leave params for SMPL joints 22 and 23 to zero 
             data_dict['poses'] = poses
         
@@ -51,12 +94,10 @@ def load_smpl_seq(smpl_seq_path):
     out_dict['betas'] = data_dict['betas']
     out_dict['gender'] = data_dict['gender']
     
-    # fps_key = [k for k in data_dict.keys() if k.endswith('rate')][0] # works if the key is 'mocap_rate' or 'mocap_framerate'
-    fps = 60.0
-    out_dict.update({'fps': fps})
+    fps_key = [k for k in data_dict.keys() if k.endswith('rate')][0] # works if the key is 'mocap_rate' or 'mocap_framerate'
+    out_dict.update({'fps':data_dict.get(fps_key)})
         
     return out_dict
-
 
 def smpl_model_fwd(smpl_model, smpl_data, device='cpu'):
     # Run a SMPL forward pass to get the SMPL numpy body vertices from  a numpy SMPL sequence dictionary
