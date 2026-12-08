@@ -84,10 +84,14 @@ To generate a personalized custom marker set on the BSM model, you will need [OS
 
 Below is an example that takes the SMPL motion `models/bsm/sample_motion/01_01_poses.npz` and generates measurements and synthetic motion capture data from the sequence.
 
+
+Make sure that you make the gait2392 with the bsm marker set.
+You need to place the markers on the bodies that don't exist
+to the torso and then move them with OpenSim Creator to the proper locations.
 ```bash
 python smpl2ab/smpl2addbio.py -i  models/bsm/sample_motion/01 
 python smpl2ab/smpl2addbio.py -i  ~/data/kuopio-full-body-dataset-results/s03_aligned_pt_out/01 -o ~/data/kuopio-full-body-dataset-results/s03_aligned_nn_trc
-./run_all.sh
+./run_all.shmodels/gait2392_full_og_bsm.osim
 ./prep_addbiomechanics.sh
 ``` 
 

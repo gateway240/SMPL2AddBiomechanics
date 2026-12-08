@@ -5,6 +5,7 @@ BINARY="python"
 EXEC_FILE="smpl2ab/smpl2addbio.py"
 DATA_DIR="$HOME/data/kuopio-full-body-dataset-results/s03_aligned_pt_out"
 RESULT_DIR="$HOME/data/kuopio-full-body-dataset-results/s03_aligned_nn_trc"
+OSIM_MODEL="models/gait2392_full_og_bsm.osim"
 MAX_JOBS=22
 
 PARTICIPANTS=(
@@ -55,6 +56,10 @@ process_job() {
 		"$DATA_DIR"/"$subject_id"
 		"-o"
 		"$RESULT_DIR"
+		"--osim"
+		"$OSIM_MODEL"
+		"--no_confirm"
+		"-F"
 	)
 
 	printf '%q ' "${cmd[@]}"
