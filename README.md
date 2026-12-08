@@ -87,6 +87,8 @@ Below is an example that takes the SMPL motion `models/bsm/sample_motion/01_01_p
 ```bash
 python smpl2ab/smpl2addbio.py -i  models/bsm/sample_motion/01 
 python smpl2ab/smpl2addbio.py -i  ~/data/kuopio-full-body-dataset-results/s03_aligned_pt_out/01 -o ~/data/kuopio-full-body-dataset-results/s03_aligned_nn_trc
+./run_all.sh
+./prep_addbiomechanics.sh
 ``` 
 
 This generates an output folder containing the following files:
